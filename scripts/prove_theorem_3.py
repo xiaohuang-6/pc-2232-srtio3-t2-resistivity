@@ -706,7 +706,7 @@ def main() -> None:
     # vs STO (1508.07812 Table S1) and Bi2O2Se (2003.11697)!
     # Notice: Bi2O2Se (arXiv:2003.11697) printed values:
     # - c = 12.16 A, G_c = 2*pi/c = 5.167 nm^-1, k_Fc = G_c/4 = 1.292 nm^-1, alpha = 1.8,
-    #   n_U = k_Fa^2 * k_Fc / (3 * pi^2) (note paper printed typo "3*pi^2 * k_Fa^2 * k_Fc"!)
+    #   n_U = (1/(3*pi^2)) * k_Fa^2 * k_Fc (verified visually from PDF p. 4; plain-text extraction merged the fraction bar)
     # - m_H||c = 0.17 m_e, m_H||ab = 0.25 m_e (at n=4.3e18 cm^-3, F_H||c = 51 T, F_H||ab = 93 T)
     # - Paper Discussion (p. 6): A/rho_0 ~ 10^-3 K^-2 in Bi2O2Se!
     c_bose = 12.16e-10
@@ -833,7 +833,7 @@ def main() -> None:
         "bi2o2se_2003": {
             "n_U_cm3_exact": n_U_bose_cm3,
             "n_U_printed_cm3": 3.0e19,
-            "note_printed_formula_typo": "2003.11697 p.4 wrote n_U = 3*pi^2*k_Fa^2*k_Fc instead of k_Fa^2*k_Fc/(3*pi^2)",
+            "note_pdf_formula_verified": "2003.11697v2 PDF p. 4 prints n_U = (1/(3*pi^2))*k_Fa^2*k_Fc = 3e19 cm^-3 (no formula typo; plain-text extraction merged the fraction bar). Exact arithmetic yields 2.247e19 cm^-3 (25.1% rounding difference vs printed 3e19).",
             "E_F_4p3e18_from_F51T_K": E_F_4p3_K,
             "A_over_rho0_BH_4p3e18_K_m2": A_over_rho0_BH_4p3,
             "density_rows": bose_rows,

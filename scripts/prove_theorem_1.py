@@ -33,10 +33,21 @@ def arb_str(x: flint.arb, digits: int = 16) -> str:
 
 def sym_proofs() -> dict:
     """Exact SymPy derivations for Theorem 1."""
-    # 1. Exact isotropic average of f(q, q') = 1 + (q_hat . q'_hat)^2
-    c = sp.Symbol("c", real=True)
-    f_avg = sp.Rational(1, 2) * sp.integrate(1 + c**2, (c, -1, 1))
-    assert f_avg == sp.Rational(4, 3), f"Expected 4/3, got {f_avg}"
+    # 1. Momentum-constrained Eliashberg polarization average at fixed (Q, Omega):
+    #    With q = Q/2 + p, q' = Q/2 - p, Omega = c(q + q'), e = cQ/Omega in (0, 1),
+    #    and prolate spheroidal t = (q - q')/Q in [-1, 1] (uniform measure dt/2):
+    #      cos(theta_{q,q'}) = 1 - 2(1 - e^2)/(1 - e^2 t^2).
+    #    Note: at Q -> 0 (e -> 0), q' = -q so f = 2 identically (the independent-direction
+    #    average <1 + cos^2> = 4/3 does NOT apply under momentum conservation q + q' = Q).
+    e_sym, t_sym = sp.symbols("e t", real=True, positive=True)
+    cos_qq = 1 - 2 * (1 - e_sym**2) / (1 - e_sym**2 * t_sym**2)
+    f_constrained_expr = 2 * (2 - e_sym**2) - (1 - e_sym**4) / e_sym * sp.log((1 + e_sym) / (1 - e_sym))
+    # Verify exact match with integral at e = 1/2 and e = 1/3
+    for e_val in (sp.Rational(1, 2), sp.Rational(1, 3)):
+        i_val = sp.simplify(sp.Rational(1, 2) * sp.integrate((1 + cos_qq**2).subs(e_sym, e_val), (t_sym, -1, 1)))
+        assert sp.simplify(i_val - f_constrained_expr.subs(e_sym, e_val)) == 0
+    assert sp.limit(f_constrained_expr, e_sym, 0, "+") == 2
+    assert sp.limit(f_constrained_expr, e_sym, 1, "-") == 2
 
     # 2. Exact static 2TO 3D integral I_stat = int d^3u/(2pi)^3 [1 + (u_hat . v_hat)^2] / (u^2 v^2)
     # where v = z_hat - u. In bipolar coordinates (u, v, z=1):
@@ -88,11 +99,17 @@ def sym_proofs() -> dict:
     assert I_1 == sp.Rational(1, 8), f"I_1={I_1}"
     assert I_cos2 == sp.Rational(1, 16), f"I_cos2={I_cos2}"
 
-    # 3. Non-degenerate TO1/TO2 velocity ratio r = c2/c1 suppression factor
+    # Exact momentum-conservation-weighted <f> in I_stat:
+    f_stat_weighted = sp.simplify(I_stat / I_1)
+    assert f_stat_weighted == sp.Rational(3, 2)
+
+    # 3. Fixed-axis tetragonal Q -> 0 non-degenerate TO1/TO2 pairing suppression:
+    #    At Q -> 0 (q' = -q), e_1(-q) = +/- e_1(q), e_2(-q) = +/- e_2(q), so cross terms
+    #    (1,2) and (2,1) vanish identically (no random-frame average needed).
     r = sp.Symbol("r", positive=True)
-    S_iso = sp.simplify(sp.Rational(1, 4) * (1 + 1 / r**2) ** 2)
-    S_iso_3 = S_iso.subs(r, 3)
-    assert S_iso_3 == sp.Rational(25, 81)
+    S_pair_tet_Q0 = sp.simplify((1 + 1 / r**3) / 2)
+    S_pair_tet_Q0_r3 = S_pair_tet_Q0.subs(r, 3)
+    assert S_pair_tet_Q0_r3 == sp.Rational(14, 27)
 
     # 4. Exact tetragonal polarization-tensor static integrals for e1 (purely in-plane, alpha_par)
     # and e2 (mixed, alpha_par cos^2(theta) + alpha_perp sin^2(theta)):
@@ -124,12 +141,6 @@ def sym_proofs() -> dict:
     )
     assert sp.simplify(a2_sq_avg - (sp.Rational(1, 5) + sp.Rational(4, 15) * ra + sp.Rational(8, 15) * ra**2)) == 0
 
-    # Also exact ratio of 2TO hardening shift gamma_n for polarization along c (az) vs ab (ap):
-    # omega_{TO,c}^2(n) - omega_{TO,c}^2(0) = a^3 hbar^2 az / mu_S * n
-    # Exact pairing ratio between f_avg = 4/3 and f_bar = 2:
-    f_ratio = sp.simplify(f_avg / 2)
-    assert f_ratio == sp.Rational(2, 3)
-
     # 5. Exact equivalence between 2608.03823 Lambda and #11694 lambda_SC prefactor
     # In 2608.03823: V_0 = 3 hbar^4 alpha^2 f_bar / (8 mu_S^2 (hbar omega_DG)^3), gamma_n = a^3 hbar^2 alpha / mu_S
     # => V_0 = 3 f_bar gamma_n^2 / (8 a^6 (hbar omega_DG)^3).
@@ -146,13 +157,15 @@ def sym_proofs() -> dict:
     assert sp.simplify(V0_2608_f2 / coeff_11694_log - 1) == 0
 
     return {
-        "f_iso_avg": str(f_avg),
-        "f_iso_over_fbar2": str(f_ratio),
+        "f_constrained_formula": "2*(2 - e^2) - ((1 - e^4)/e)*log((1+e)/(1-e))",
+        "f_constrained_lim_e0": "2",
+        "f_constrained_lim_e1": "2",
+        "f_stat_weighted": str(f_stat_weighted),
         "I_stat_total": str(I_stat),
         "I_stat_const_part": str(I_1),
         "I_stat_cos2_part": str(I_cos2),
-        "S_iso_formula": str(S_iso),
-        "S_iso_r3": str(S_iso_3),
+        "S_pair_tet_Q0_formula": str(S_pair_tet_Q0),
+        "S_pair_tet_Q0_r3": str(S_pair_tet_Q0_r3),
         "a2_sq_avg_formula": str(a2_sq_avg),
         "tr_diag_q0_ratio_formula": str(tr_diag_ra),
         "V0_2608_fbar2_equals_11694_log_prefactor": True,
@@ -370,10 +383,51 @@ def main() -> None:
 
     V0_f2_exact = calc_V0_meV(flint.arb(2), mu_S_exact_u, wDG_2608_meV)
     V0_f2_rounded = calc_V0_meV(flint.arb(2), mu_S_2608_u, flint.arb("50"))
-    V0_f43_exact = calc_V0_meV(flint.arb(4) / 3, mu_S_exact_u, wDG_2608_meV)
     Lambda_f2_exact = (V0_f2_exact / (2 * pi**2 * W_2608_meV)) * (wDG_2608_meV / W_2608_meV).sqrt()
-    Lambda_f43_exact = (V0_f43_exact / (2 * pi**2 * W_2608_meV)) * (wDG_2608_meV / W_2608_meV).sqrt()
     Lambda_f2_table = (flint.arb("290") / (2 * pi**2 * flint.arb("123"))) * (flint.arb("50") / flint.arb("123")).sqrt()
+
+    # Exact momentum-constrained <f>_Veff(Q) using 80-dps mpmath
+    def f_constr_mp(ev):
+        return 2 * (2 - ev**2) - (1 - ev**4) / ev * mp.log((1 + ev) / (1 - ev))
+
+    # Cross-check closed form against direct 1D integral at e = 0.5 and 0.8
+    for ev_s in ("0.5", "0.8"):
+        ev = mp.mpf(ev_s)
+        num_chk = mp.mpf("0.5") * mp.quad(lambda tt: 1 + (1 - 2 * (1 - ev**2) / (1 - ev**2 * tt**2)) ** 2, [-1, 1])
+        assert abs(num_chk - f_constr_mp(ev)) < mp.mpf("1e-70")
+
+    e_min_f = mp.re(mp.findroot(lambda ev: mp.diff(f_constr_mp, ev), mp.mpf("0.78")))
+    f_min_val = mp.re(f_constr_mp(e_min_f))
+    qD_a_mp = (6 * mp.pi**2) ** (mp.mpf(1) / 3)
+    a_A_mp = mp.mpf("3.895")
+    f_Veff_rows = []
+    for lbl, n_cm3, Qa_override in [
+        ("Q_to_0_Qa_1e-4", None, mp.mpf("1e-4")),
+        ("2kF_4p1e17", 4.1e17, None),
+        ("2kF_1e19", 1.0e19, None),
+        ("2kF_1e20", 1.0e20, None),
+        ("pi_over_a", None, mp.pi),
+    ]:
+        if Qa_override is not None:
+            Qa = Qa_override
+        else:
+            kF_A = (3 * mp.pi**2 * (mp.mpf(n_cm3) * mp.mpf("1e-24"))) ** (mp.mpf(1) / 3)
+            Qa = 2 * kF_A * a_A_mp
+        emin = Qa / mp.sqrt(Qa**2 + 4 * qD_a_mp**2)
+        # Integrate in u = ln(e) from ln(emin) to 0 for ultra-accurate log weighting
+        ln_emin = mp.log(emin)
+        pts_u = [ln_emin] + [mp.mpf(b) for b in ("-2", "-1", "-0.2") if ln_emin < mp.mpf(b) < 0] + [mp.mpf(0)]
+        num_v = mp.quad(lambda uu: f_constr_mp(mp.exp(uu)), pts_u)
+        f_veff = num_v / (-ln_emin)
+        f_Veff_rows.append({
+            "label": lbl,
+            "n_cm3": n_cm3,
+            "Qa": float(Qa),
+            "e_min": float(emin),
+            "f_Veff": float(f_veff),
+            "V0_equiv_meV": float(V0_f2_exact.mid()) * float(f_veff) / 2.0,
+            "Lambda_equiv": float(Lambda_f2_exact.mid()) * float(f_veff) / 2.0,
+        })
 
     # Check 2608.03823 Eq. (19) toy model: V_2p = -(alpha * l_s^2)^2 / (2 hbar omega_0)
     V2p_1meV_ls03 = -((flint.arb("40") * flint.arb("0.3") ** 2) ** 2) / (2 * flint.arb("0.001"))  # eV
@@ -394,10 +448,19 @@ def main() -> None:
         ("2608_DFT_b1_perp", "54.4", "DFT_eig"),
         ("2608_DFT_b1_totE_perp", "57", "DFT_totE"),
     ]
+    # Precompute fixed-axis tetragonal r_c=3, r_a=1 static 2TO benchmark (zero random-frame assumption!)
+    bench_11_c = arb_static_tetragonal_integral(1.0, 1.0, "c", N=40)
+    bench_11_a = arb_static_tetragonal_integral(1.0, 1.0, "a", N=40)
+    bench_31_c = arb_static_tetragonal_integral(3.0, 1.0, "c", N=40)
+    bench_31_a = arb_static_tetragonal_integral(3.0, 1.0, "a", N=40)
+    bench_11_err = max(abs(bench_11_c - 1.0), abs(bench_11_a - 1.0))
+    assert bench_11_err < 1e-4, f"Benchmark failed: {bench_11_c}, {bench_11_a}"
+    u_verdi_avg_ra1 = (bench_31_c + 2.0 * bench_31_a) / 3.0
+
     # Also compute equivalent KMY g2/a0^3, NF/KF lambda (hbar*omega_L=100 meV), E0 under:
     # (a) KMY s=6.6e5 cm/s, m*=1.8m_e
     # (b) 2608 Shirane-Yamada hc/a=13 meV, m*=2m_e
-    # (c) 2608 Fig 12 Verdi non-degenerate TO1=16 meV, TO2=48 meV (r_c=3 => S_iso=25/81!)
+    # (c) Fixed-axis tetragonal r_c=3, r_a=1 benchmark (TO1=16 meV, TO2=48 meV, U_avg=0.49359)
     omegaL = flint.arb("100") * meV
     for name, a_str, kind in entries:
         gn = alpha_to_gamma_n(a_str, mu_S_exact_u)
@@ -407,16 +470,13 @@ def main() -> None:
         E0_2608_s = gamma_n_to_E0_K(gn, s_2608_ms, m_2608)
         s_verdi_1 = (flint.arb("16") * meV * a_2608 / hbar)
         E0_verdi_deg = gamma_n_to_E0_K(gn, s_verdi_1, m_2608)
-        E0_verdi_nondeg = E0_verdi_deg * flint.arb(81) / 25
+        E0_verdi_tet = E0_verdi_deg / flint.arb(u_verdi_avg_ra1)
         # Ratio to #11694's quantum-2TO threshold gamma_n = 6.74e-19 meV^2 cm^3
         ratio_to_11694_thresh = gn / flint.arb("6.74e-19")
         # Ratio to 1912.01509 converted hardening bound 1.783e-19 meV^2 cm^3
         ratio_to_1912_hard = gn / gn_1912_meV2cm3
-        # Resistivity ratio at n=4.1e17, T=40 K relative to #11694's benchmark (0.101 at g2=0.60, s_KMY, m*=1.8)
-        # Note rho_2TO / rho_exp proportional to (m* / E0) ~ (m*^2 * gamma_n^2 / s^4) * S_iso
-        # Wait: exact scaling rho_2TO = (m*/(n e^2)) (T^2 / E0) R_nd. Keep R_nd ratio fixed to leading order.
         rho_rel_2608s = (m_2608 / E0_2608_s) / (m_KMY / E0_KMY_060_K) * flint.arb("0.101")
-        rho_rel_verdi_nd = (m_2608 / E0_verdi_nondeg) / (m_KMY / E0_KMY_060_K) * flint.arb("0.101")
+        rho_rel_verdi_tet = (m_2608 / E0_verdi_tet) / (m_KMY / E0_KMY_060_K) * flint.arb("0.101")
         couplings.append(
             {
                 "name": name,
@@ -428,11 +488,11 @@ def main() -> None:
                 "E0_KMY_s_K": float(E0_kmy_s.mid()),
                 "E0_2608_SY_K": float(E0_2608_s.mid()),
                 "E0_Verdi_TO1_deg_K": float(E0_verdi_deg.mid()),
-                "E0_Verdi_TO1_TO2_nondeg_K": float(E0_verdi_nondeg.mid()),
+                "E0_Verdi_TO1_TO2_tet_avg_K": float(E0_verdi_tet.mid()),
                 "ratio_to_11694_q2TO_fit_thresh": float(ratio_to_11694_thresh.mid()),
                 "ratio_to_1912_hardening": float(ratio_to_1912_hard.mid()),
                 "rho_ratio_4p1e17_40K_SY_approx": float(rho_rel_2608s.mid()),
-                "rho_ratio_4p1e17_40K_Verdi_nondeg_approx": float(rho_rel_verdi_nd.mid()),
+                "rho_ratio_4p1e17_40K_Verdi_tet_avg_approx": float(rho_rel_verdi_tet.mid()),
             }
         )
 
@@ -442,6 +502,7 @@ def main() -> None:
         alpha_eq = gn * (meV**2 * cm**3) * (mu_S_exact_u * u_amu) / (a_2608**3 * hbar**2) / (eV / Ang**2)
         E0_kmy_s = gamma_n_to_E0_K(gn, s_KMY, m_KMY)
         E0_2608_s = gamma_n_to_E0_K(gn, s_2608_ms, m_2608)
+        E0_verdi_deg = gamma_n_to_E0_K(gn, flint.arb("16") * meV * a_2608 / hbar, m_2608)
         couplings.append(
             {
                 "name": label,
@@ -452,12 +513,12 @@ def main() -> None:
                 "lambda_NF_KF": float((gn * meV**2 * cm**3 / (2 * a0_KMY**3 * omegaL**2)).mid()),
                 "E0_KMY_s_K": float(E0_kmy_s.mid()),
                 "E0_2608_SY_K": float(E0_2608_s.mid()),
-                "E0_Verdi_TO1_deg_K": float(gamma_n_to_E0_K(gn, flint.arb("16") * meV * a_2608 / hbar, m_2608).mid()),
-                "E0_Verdi_TO1_TO2_nondeg_K": float((gamma_n_to_E0_K(gn, flint.arb("16") * meV * a_2608 / hbar, m_2608) * 81 / 25).mid()),
+                "E0_Verdi_TO1_deg_K": float(E0_verdi_deg.mid()),
+                "E0_Verdi_TO1_TO2_tet_avg_K": float((E0_verdi_deg / flint.arb(u_verdi_avg_ra1)).mid()),
                 "ratio_to_11694_q2TO_fit_thresh": float((gn / flint.arb("6.74e-19")).mid()),
                 "ratio_to_1912_hardening": float((gn / gn_1912_meV2cm3).mid()),
                 "rho_ratio_4p1e17_40K_SY_approx": float(((m_2608 / E0_2608_s) / (m_KMY / E0_KMY_060_K) * flint.arb("0.101")).mid()),
-                "rho_ratio_4p1e17_40K_Verdi_nondeg_approx": None,
+                "rho_ratio_4p1e17_40K_Verdi_tet_avg_approx": None,
             }
         )
 
@@ -481,43 +542,17 @@ def main() -> None:
             }
         tet_tests[band] = {"alpha_perp": az_v, "alpha_par": ap_v, "r_a": r_a, "results": vals}
 
-    # Exact benchmark checks for our 3D quadrature
-    bench_11_c = arb_static_tetragonal_integral(1.0, 1.0, "c", N=40)
-    bench_11_a = arb_static_tetragonal_integral(1.0, 1.0, "a", N=40)
-    bench_31_c = arb_static_tetragonal_integral(3.0, 1.0, "c", N=40)
-    bench_31_a = arb_static_tetragonal_integral(3.0, 1.0, "a", N=40)
-    # Note: for r_a = 1, r_c = 3, e1 has c1 and e2 has c2; what is exact integral?
-    # Compare with orientation-averaged S_iso(3) = 25/81 = 0.308642 (differs slightly from fixed-axis tetragonal!)
-    bench_11_err = max(abs(bench_11_c - 1.0), abs(bench_11_a - 1.0))
-    assert bench_11_err < 1e-4, f"Benchmark failed: {bench_11_c}, {bench_11_a}"
-
     # Verify numerical 80-dps mpmath check of I_stat = 3/16 using w = 1/s transform on [0, 1]
     fn_w = lambda w: (3 / w - 2 * w + 3 * w**3) * mp.log((1 + w) / (1 - w)) + 2 - 6 * w**2
     I_stat_mp = mp.quad(fn_w, [0, mp.mpf("0.5"), 1]) / (4 * mp.pi**2)
     I_stat_err = abs(I_stat_mp - mp.mpf(3) / 16)
     assert I_stat_err < mp.mpf("1e-70"), f"I_stat_err={I_stat_err}"
 
-    # Check exact non-degenerate Verdi (c1=16, c2=48 meV) static 2TO suppression for fixed-axis vs orientation-averaged
-    # Compute exact effective q-averaged velocity scaling of E_0 using fixed-axis TO1/TO2 benchmark:
-    # (1/3) U(q||c) + (2/3) U(q||a)
-    u_verdi_avg_ra1 = (bench_31_c + 2.0 * bench_31_a) / 3.0
-
-    # Check 2608.03823 exact Lambda vs Verdi 50 meV flattened dispersion
-    # In 2608.03823 Eq. (85): Lambda = V0/(2 pi^2 W) * sqrt(omega_DG / W).
-    # For TO1/TO2 non-degenerate (c1=16, c2=48 meV) in Verdi Fig. 12:
-    # V0_pair = (1/4)(1 + (c1/c2)^3 ...)? Wait: Eq. (10) g_{ll'} ~ 1/sqrt(omega_l * omega_l'),
-    # so |g_{ll'}|^2 * 4(w+w')/(w+w')^2 = (1/4) * 4 / (w_l w_l' (w_l + w_l'))!
-    # Check exact suppression for c2/c1 = 3 relative to c1 = c2:
-    # For (1,1): 1/(2 c1^3). For (2,2): 1/(2 c2^3). For (1,2)+(2,1): 2/(c1 c2 (c1 + c2)).
-    # Relative to degenerate 4/(2 c1^3) = 2/c1^3:
+    # Fixed-axis tetragonal Q -> 0 non-degenerate Verdi TO1/TO2 (c1=16, c2=48 meV, r=3):
+    # At Q -> 0 (q' = -q), e_1(-q) = +/- e_1(q), e_2(-q) = +/- e_2(q), so cross terms vanish identically!
     r_v = sp.Rational(3)
-    pair_supp_SC = (
-        sp.Rational(1, 2)
-        + sp.Rational(1, 2) / r_v**3
-        + 2 / (r_v * (1 + r_v))
-    ) / 2
-    # Also note 2608.03823 used c_ref = 13 meV while Verdi TO1 has c1 = 16 meV, so extra (13/16)^3 factor!
-    pair_supp_SC_vs_13meV = pair_supp_SC * (sp.Rational(13, 16) ** 3)
+    pair_supp_tet_Q0 = (1 + 1 / r_v**3) / 2  # = 14/27
+    pair_supp_tet_Q0_vs_13meV = pair_supp_tet_Q0 * (sp.Rational(13, 16) ** 3)
 
     # Check 1912.01509 Table I (4 K) -> static dielectric constant via generalized LST Eq. (4)
     eps_inf = flint.arb("5.5")
@@ -551,10 +586,11 @@ def main() -> None:
             "g2_KMY_exact_for_209K_a03": float(g2_for_209K.mid()),
             "V0_2608_fbar2_exact_meV": float(V0_f2_exact.mid()),
             "V0_2608_fbar2_rounded_meV": float(V0_f2_rounded.mid()),
-            "V0_2608_fiso_4_3_exact_meV": float(V0_f43_exact.mid()),
             "Lambda_2608_fbar2_exact": float(Lambda_f2_exact.mid()),
             "Lambda_2608_fbar2_from_table_vals": float(Lambda_f2_table.mid()),
-            "Lambda_2608_fiso_4_3_exact": float(Lambda_f43_exact.mid()),
+            "f_constrained_min_e": float(e_min_f),
+            "f_constrained_min_val": float(f_min_val),
+            "f_stat_weighted": 1.5,
             "V2p_toy_1meV_ls0p3_eV": float(V2p_1meV_ls03.mid()),
             "V2p_toy_1meV_printed_eV": -6000.0,
             "ls_1meV_exact_A": float(ls_1meV_sq_A2.sqrt().mid()),
@@ -569,11 +605,12 @@ def main() -> None:
             "alpha_1912_Eq5_equiv_eVA2": float(alpha_1912_equiv.mid()),
             "LST_eps0_4K_epsinf5p5": float(lst_4K.mid()),
             "LST_eps0_300K_epsinf5p5": float(lst_300K.mid()),
-            "SC_pair_supp_Verdi_r3_exact_frac": str(pair_supp_SC),
-            "SC_pair_supp_Verdi_r3": float(pair_supp_SC),
-            "SC_pair_supp_Verdi_vs_13meV": float(pair_supp_SC_vs_13meV),
-            "Lambda_Verdi_nondeg_fiso_4_3": float(Lambda_f43_exact * flint.arb(float(pair_supp_SC_vs_13meV))),
+            "SC_pair_supp_tet_Q0_r3_exact_frac": str(pair_supp_tet_Q0),
+            "SC_pair_supp_tet_Q0_r3": float(pair_supp_tet_Q0),
+            "SC_pair_supp_tet_Q0_vs_13meV": float(pair_supp_tet_Q0_vs_13meV),
+            "Lambda_Verdi_tet_Q0_fbar2": float(Lambda_f2_exact * flint.arb(float(pair_supp_tet_Q0_vs_13meV))),
         },
+        "momentum_constrained_f_Veff": f_Veff_rows,
         "five_convention_table": couplings,
         "tetragonal_static_2TO": {
             "benchmark_iso_11_c": bench_11_c,
@@ -582,7 +619,7 @@ def main() -> None:
             "benchmark_fixed_axis_31_c": bench_31_c,
             "benchmark_fixed_axis_31_a": bench_31_a,
             "benchmark_fixed_axis_31_orient_avg": u_verdi_avg_ra1,
-            "orientation_avg_S_iso_r3": float(flint.arb(25) / 81),
+            "benchmark_fixed_axis_31_E0_factor": 1.0 / u_verdi_avg_ra1,
             "bands": tet_tests,
         },
     }
@@ -592,12 +629,13 @@ def main() -> None:
         json.dump(result, f, indent=2, sort_keys=True)
     print(f"T1 DONE -> {OUT_PATH}")
     print(f"  mu_S = {result['arb_checks']['mu_S_exact_15p9994_u']:.6f} u; W = {result['arb_checks']['W_2608_exact_meV']:.4f} meV; wDG = {result['arb_checks']['omega_DG_2608_exact_meV']:.4f} meV")
-    print(f"  V0(f=2) = {result['arb_checks']['V0_2608_fbar2_exact_meV']:.3f} meV; V0(f=4/3) = {result['arb_checks']['V0_2608_fiso_4_3_exact_meV']:.3f} meV; Lambda(4/3) = {result['arb_checks']['Lambda_2608_fiso_4_3_exact']:.5f}")
+    print(f"  V0(f=2) = {result['arb_checks']['V0_2608_fbar2_exact_meV']:.3f} meV; Lambda(f=2) = {result['arb_checks']['Lambda_2608_fbar2_exact']:.5f}; f_min = {float(f_min_val):.5f} at e = {float(e_min_f):.5f}")
+    print(f"  <f>_Veff: {[(r['label'], round(r['f_Veff'], 4)) for r in f_Veff_rows]}")
     print(f"  1912 Eq5 converted gamma_n = {result['arb_checks']['gn_1912_Eq5_converted_meV2_cm3']:.4e} meV^2 cm^3 (alpha_eq = {result['arb_checks']['alpha_1912_Eq5_equiv_eVA2']:.2f} eV/A^2)")
     print(f"  KMY E0(0.60) = {result['arb_checks']['E0_KMY_g2_0p60_K']:.3f} K (g2 for 209 K = {result['arb_checks']['g2_KMY_exact_for_209K_a03']:.4f} a0^3)")
-    print(f"  I_stat_err = {result['arb_checks']['I_stat_err_vs_3_16']}; tet bench_iso_err = {bench_11_err:.3e}")
-    print(f"  Fixed-axis r_c=3: U_c={bench_31_c:.5f}, U_a={bench_31_a:.5f}, avg={u_verdi_avg_ra1:.5f} (vs S_iso=25/81={25/81:.5f})")
-    print(f"  SC Verdi r=3 supp = {float(pair_supp_SC):.5f}, vs 13 meV = {float(pair_supp_SC_vs_13meV):.5f}, Lambda_Verdi = {result['arb_checks']['Lambda_Verdi_nondeg_fiso_4_3']:.5f}")
+    print(f"  I_stat_err = {result['arb_checks']['I_stat_err_vs_3_16']}; f_stat_weighted = 3/2; tet bench_iso_err = {bench_11_err:.3e}")
+    print(f"  Fixed-axis r_c=3: U_c={bench_31_c:.5f}, U_a={bench_31_a:.5f}, avg={u_verdi_avg_ra1:.5f} (E0 factor {1.0/u_verdi_avg_ra1:.4f}x)")
+    print(f"  SC Verdi tet Q->0 r=3 supp = {float(pair_supp_tet_Q0):.5f} (14/27), vs 13 meV = {float(pair_supp_tet_Q0_vs_13meV):.5f}, Lambda_Verdi_Q0 = {result['arb_checks']['Lambda_Verdi_tet_Q0_fbar2']:.5f}")
 
 
 if __name__ == "__main__":

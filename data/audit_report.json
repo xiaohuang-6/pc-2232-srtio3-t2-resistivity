@@ -1,26 +1,26 @@
 {
   "checked_by_calculation": [
     {
-      "computed_value": 187.06573271750486,
-      "description": "V_0 with exact isotropic <f>=4/3 vs printed upper-bound f_bar=2",
+      "computed_value": 280.5985990762573,
+      "description": "Exact V_0(f_bar=2) (exact Q->0 limit under q+q'=Q) vs printed 290 meV*a^3",
       "id": "AUD-01",
       "kind": "checked_by_calculation",
       "location": "Table II (p. 13), Eq. (62)",
-      "note": "Table II quotes f_bar=2 upper bound (exact 280.6 meV*a^3); true isotropic average <1+(q.q')^2>=4/3 reduces V_0 and Lambda by exactly 2/3.",
+      "note": "Exact V_0(f_bar=2)=280.6 meV*a^3 (table-rounded constants give 291.2). Under momentum conservation q+q'=Q, <f>(e)=2(2-e^2)-((1-e^4)/e)ln((1+e)/(1-e))->2 as Q->0, decreasing at finite Q (1.350 at Q=pi/a).",
       "printed_value": 290.0,
-      "rel_diff": 0.35494574924998323,
+      "rel_diff": 0.03241862387497482,
       "source": "arXiv:2608.03823v1 (Santacesaria et al., 4 Aug 2026)",
-      "status": "flagged",
+      "status": "within_tolerance",
       "tol_rel": 0.05,
       "unit": "meV*a^3"
     },
     {
       "computed_value": 0.0719149043991553,
-      "description": "Material coupling Lambda with f_bar=2 (exact a, mu_S, w_DG) vs printed 0.08",
+      "description": "Material coupling Lambda with f_bar=2 (exact a, mu_S, W, w_DG) vs printed 0.08",
       "id": "AUD-02",
       "kind": "checked_by_calculation",
       "location": "Table II (p. 13), Eq. (85)",
-      "note": "Exact Lambda(f_bar=2)=0.0719 (using exact a, mu_S, W, w_DG); with <f>=4/3 it is 0.0479, and with Verdi TO1/TO2 non-degenerate dispersion it drops to 0.00881.",
+      "note": "Exact Lambda(f_bar=2)=0.07191 (using exact a, mu_S, W, w_DG); in the fixed-axis tetragonal Q->0 limit for Verdi TO1/TO2 (c1=16, c2=48 meV, factor 14/27), Lambda_Verdi_Q0=0.02000.",
       "printed_value": 0.08,
       "rel_diff": 0.10106369501055884,
       "source": "arXiv:2608.03823v1 (Santacesaria et al., 4 Aug 2026)",
@@ -156,11 +156,11 @@
     },
     {
       "computed_value": 2.246947348576247e+19,
-      "description": "Bi2O2Se Umklapp density n_U printed 3e19 cm^-3 vs exact ellipsoidal formula",
+      "description": "Bi2O2Se Umklapp density n_U rounded 3e19 cm^-3 vs exact (1/(3*pi^2))*k_Fa^2*k_Fc arithmetic",
       "id": "AUD-12",
       "kind": "checked_by_calculation",
-      "location": "p. 4, Umklapp threshold formula",
-      "note": "Text also prints typo n_U = 3*pi^2*k_Fa^2*k_Fc instead of k_Fa^2*k_Fc/(3*pi^2); exact n_U = 2.25e19 cm^-3 (25% below rounded 3e19, still above all measured densities).",
+      "location": "p. 4, Umklapp threshold arithmetic check",
+      "note": "PDF p. 4 prints n_U = (1/(3*pi^2))*k_Fa^2*k_Fc = 3e19 cm^-3 (no formula typo; plain-text extraction merged the fraction bar). Exact arithmetic yields 2.247e19 cm^-3 (25.1% rounding difference, still above all measured densities).",
       "printed_value": 3e+19,
       "rel_diff": 0.25101755047458435,
       "source": "arXiv:2003.11697v2 (Wang et al., Bi2O2Se, Nat. Commun. 2020)",
@@ -174,7 +174,7 @@
       "id": "AUD-13",
       "kind": "checked_by_calculation",
       "location": "Sec. 2.6 (L158) vs arXiv:2608.03823",
-      "note": "Catalogue gap: #11694 did not cite or audit arXiv:2608.03823 (4 Aug 2026), whose DFT Slater deformation potential yields gamma_n = 4.123e-19 (2.29x above #11694's empirical hardening ceiling, yet still below the Verdi non-degenerate 2TO resistivity threshold).",
+      "note": "Catalogue gap: #11694 did not cite or audit arXiv:2608.03823 (4 Aug 2026), whose DFT Slater deformation potential yields gamma_n = 4.123e-19 (2.29x above #11694's empirical hardening ceiling, yet still below the fixed-axis tetragonal r_c=3 Verdi 2TO threshold).",
       "printed_value": 1.8e-19,
       "rel_diff": 1.2903535367372447,
       "source": "OpenRSI accepted #11694 (PC-2232, commit 3128a13ae3)",
@@ -267,7 +267,7 @@
     {
       "id": "MAN-12",
       "kind": "manual_reading_only",
-      "note": "Wang et al. (Bi2O2Se, Nat. Commun. 2020); band anisotropy, effective masses, parabolicity, and A/rho_0 ~ 10^-3 K^-2 read from text extract.",
+      "note": "Wang et al. (Bi2O2Se, Nat. Commun. 2020); p. 4 PNG visually verified (prints n_U = (1/(3*pi^2))*k_Fa^2*k_Fc = 3e19 cm^-3); band anisotropy, effective masses, and A/rho_0 ~ 10^-3 K^-2 read from text extract.",
       "source": "arXiv:2003.11697v2"
     },
     {
@@ -289,8 +289,8 @@
       "source": "OpenRSI accepted #11694"
     }
   ],
-  "n_flagged": 11,
-  "n_within_tolerance": 3,
+  "n_flagged": 10,
+  "n_within_tolerance": 4,
   "total_checked_by_calculation": 14,
   "total_manual_reading_only": 15
 }

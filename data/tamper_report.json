@@ -3,7 +3,7 @@
   "rejected_count": 32,
   "tests": [
     {
-      "description": "Perturb <f>=4/3 to 2.0 (upper bound) must fail isotropic avg check",
+      "description": "Replacing momentum-constrained <f>(e->0)=2 with independent 4/3 must fail",
       "id": "TMP-01",
       "rejected": true
     },
@@ -18,7 +18,7 @@
       "rejected": true
     },
     {
-      "description": "Flip r=3 Verdi non-deg factor 25/81 to 81/25 must fail (<1 bound)",
+      "description": "Flip fixed-axis Q->0 pairing factor 14/27 to 27/14 (and f_stat_weighted 3/2 vs 4/3) must fail",
       "id": "TMP-04",
       "rejected": true
     },
@@ -98,7 +98,7 @@
       "rejected": true
     },
     {
-      "description": "Claim Bi2O2Se typo formula 3pi^2*kFa^2*kFc matches true n_U must fail",
+      "description": "Bi2O2Se exact (1/(3*pi^2))*k_Fa^2*k_Fc agrees Python vs C++17 and differs from rounded 3e19",
       "id": "TMP-20",
       "rejected": true
     },

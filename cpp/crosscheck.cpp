@@ -87,8 +87,9 @@ void check_t1() {
     double gn_40 = (a * a * a) * (hbar * hbar) * (40.0 * e_ch / (Ang * Ang)) / (mu_S * u_amu) / (meV * meV * cm * cm * cm);
     double alpha_SI = 40.0 * e_ch / (Ang * Ang);
     double e_scale = (hbar * hbar * alpha_SI) / (mu_S * u_amu);
-    double V0_f43 = (3.0 * (4.0 / 3.0) / 8.0) * e_scale * e_scale / std::pow(wDG_meV * meV, 3) / meV;
-    double Lambda_f43 = (V0_f43 / (2.0 * PI * PI * W_meV)) * std::sqrt(wDG_meV / W_meV);
+    double V0_fbar2 = (3.0 * 2.0 / 8.0) * e_scale * e_scale / std::pow(wDG_meV * meV, 3) / meV;
+    double Lambda_fbar2 = (V0_fbar2 / (2.0 * PI * PI * W_meV)) * std::sqrt(wDG_meV / W_meV);
+    double f_constr_0p5 = 2.0 * (2.0 - 0.25) - ((1.0 - 0.0625) / 0.5) * std::log(3.0);
     double E0_KMY_060 = (64.0 * PI * PI * PI * std::pow(hbar, 6) * std::pow(6.6e3, 4))
                       / (1.8 * m_e * std::pow(0.60 * std::pow(3.9 * Ang, 3), 2) * std::pow(194.4 * meV, 4)) / k_B;
 
@@ -96,12 +97,14 @@ void check_t1() {
               << "  \"t1\": {\n"
               << "    \"I_stat\": " << I_stat << ",\n"
               << "    \"I_stat_err\": " << std::abs(I_stat - 3.0 / 16.0) << ",\n"
+              << "    \"f_stat_weighted\": " << I_stat / (1.0 / 8.0) << ",\n"
+              << "    \"f_constrained_0p5\": " << f_constr_0p5 << ",\n"
               << "    \"mu_S_u\": " << mu_S << ",\n"
               << "    \"W_2608_meV\": " << W_meV << ",\n"
               << "    \"wDG_2608_meV\": " << wDG_meV << ",\n"
               << "    \"gn_40_meV2cm3\": " << gn_40 << ",\n"
-              << "    \"V0_f43_meV\": " << V0_f43 << ",\n"
-              << "    \"Lambda_f43\": " << Lambda_f43 << ",\n"
+              << "    \"V0_fbar2_meV\": " << V0_fbar2 << ",\n"
+              << "    \"Lambda_fbar2\": " << Lambda_fbar2 << ",\n"
               << "    \"E0_KMY_060_K\": " << E0_KMY_060 << "\n"
               << "  },\n";
 }

@@ -18,7 +18,7 @@ None of those results are claimed as new here. Instead, Theorems 1–4 close spe
 
 *Script:* `scripts/prove_theorem_1.py` | *Data:* `data/results_t1.json`
 
-### 1.1 Five-convention dictionary and exact isotropic average
+### 1.1 Five-convention dictionary and exact momentum-constrained angular average
 
 `arXiv:2608.03823v1` (Santacesaria et al., 4 Aug 2026) was absent from `#11694`. Matching its Slater-mode Hamiltonian with deformation-potential stiffness $\alpha$ and reduced oxygen–titanium mass $\mu_S = [1/(3M_{\mathrm{O}}) + 1/M_{\mathrm{Ti}}]^{-1}$ gives the fifth exact conversion into canonical $\gamma_n^{\mathrm{2TO}} \equiv \partial(\hbar\omega_0)^2/\partial n_e$:
 
@@ -29,37 +29,45 @@ Using IUPAC masses $M_{\mathrm{O}} = 15.9994\,\mathrm{u}$, $M_{\mathrm{Ti}} = 47
 - $W = \hbar^2/(2m^* a^2) = 125.5677\,\mathrm{meV}$ (printed `123 meV`),
 - $\omega_{D\Gamma} = (\hbar c/a)(6\pi^2)^{1/3} = 50.6711\,\mathrm{meV}$ (printed `50 meV`, within `1.34%`).
 
-SymPy proves the exact isotropic average of the 2TO transverse-polarization factor:
-$$\langle f(\hat{\mathbf{q}},\hat{\mathbf{q}}')\rangle = \langle 1 + (\hat{\mathbf{q}}\cdot\hat{\mathbf{q}}')^2\rangle = \frac{4}{3},$$
-reducing `2608.03823` Table II's upper-bound choice $\bar f = 2$ by exactly $2/3$:
-- $V_0(\bar f = 2) = 280.599\,\mathrm{meV}\,a^3$ (using exact constants; `291.229` with table-rounded constants vs printed `290`) $\to$ $V_0(\langle f\rangle = 4/3) = 187.066\,\mathrm{meV}\,a^3$,
-- $\Lambda(\bar f = 2) = 0.07191$ (`0.07615` from table-rounded constants vs printed `0.08`) $\to$ $\Lambda(\langle f\rangle = 4/3) = 0.04794$.
+*(Revision note following `#14717` review: we withdraw our earlier independent-direction average $\langle f\rangle = 4/3$, $V_0 = 187.066\,\mathrm{meV}\,a^3$, $\Lambda = 0.04794$, the random-frame suppression $S_{\mathrm{iso}}(3) = 25/81$, the pairing factor $37/108$, $\Lambda_{\mathrm{Verdi}} = 0.00881$, and the Verdi columns derived from $25/81$.)* Because momentum conservation $\mathbf{q} + \mathbf{q}' = \mathbf{Q}$ couples the two phonon directions, `2608.03823` Table II's $\bar f = 2$ is **exact** as $\mathbf{Q} \to 0$ ($\mathbf{q}' = -\mathbf{q}$, $\hat{\mathbf{q}}\cdot\hat{\mathbf{q}}' = -1$, $f = 2$), giving:
+- $V_0(\bar f = 2) = 280.599\,\mathrm{meV}\,a^3$ (exact constants; `291.229` with table-rounded constants vs printed `290`, within `3.24%`),
+- $\Lambda(\bar f = 2) = 0.07191$ (`0.07615` from table-rounded constants vs printed `0.08`).
+
+For general $(\mathbf{Q}, \Omega)$ in the degenerate acoustic-dispersion Eliashberg function (`2608.03823` Eq. 54, $\mathbf{q} = \mathbf{Q}/2 + \mathbf{p}$, $\mathbf{q}' = \mathbf{Q}/2 - \mathbf{p}$, $\Omega = c(q+q')$, $e = cQ/\Omega \in (0,1)$, uniform prolate spheroidal measure $dt/2$ on $[-1, 1]$ with $\cos\theta_{\mathbf{q},\mathbf{q}'} = 1 - 2(1-e^2)/(1-e^2 t^2)$), SymPy proves the closed-form momentum-constrained angular average:
+$$\langle f \rangle_{\alpha^2 F}(e) = 2(2 - e^2) - \frac{1 - e^4}{e}\ln\!\left(\frac{1 + e}{1 - e}\right),$$
+satisfying $\lim_{e\to 0^+} = \lim_{e\to 1^-} = 2$ and attaining its unique minimum `1.09493` at `e = 0.77947` (verified to `< 1e-70` against 80-dps `mp.quad` and to `1e-15` in C++17 at `e = 0.5`: `1.44010195874729`). Integrating against the static pairing weight $d\Omega/\Omega = de/e$ up to `2608.03823` Eq. (59)'s $\omega_D(Q)$ ($e_{\min} = Q/\sqrt{Q^2 + 4q_D^2}$) yields:
+
+| Momentum $Q$ | $Qa$ | $e_{\min}$ | $\langle f\rangle_{V_{\mathrm{eff}}}(Q)$ | $V_0^{\mathrm{eq}}$ ($\mathrm{meV}\,a^3$) | $\Lambda^{\mathrm{eq}}$ |
+|---|---:|---:|---:|---:|---:|
+| $Q \to 0$ (`Qa=1e-4`) | `0.0001` | `0.00001` | `1.9274` ($\to 2$ as $Q\to 0$) | `270.41` | `0.06930` |
+| $2k_F$ (`4.1e17 cm^-3`) | `0.1790` | `0.02296` | `1.7834` | `250.21` | `0.06413` |
+| $2k_F$ (`1.0e19 cm^-3`) | `0.5192` | `0.06646` | `1.7004` | `238.56` | `0.06114` |
+| $2k_F$ (`1.0e20 cm^-3`) | `1.1186` | `0.14204` | `1.5944` | `223.70` | `0.05733` |
+| $\pi/a$ | `3.1416` | `0.37379` | `1.3497` | `189.36` | `0.04853` |
 
 SymPy proves exact algebraic equivalence between `2608.03823`'s $V_0(\bar f=2) = \frac{3}{4}\gamma_n^2/[a^3(\hbar\omega_{D\Gamma})^3]$ and `#11694`'s logarithmic pairing prefactor $(\gamma_n^2/4)/[2\pi^2(\hbar c)^3]$, and evaluates the static 2TO 3D integral analytically via real-branch transformation $w = 1/s$:
 $$I_{\mathrm{stat}} = \underbrace{\frac{1}{8}}_{\text{const}} + \underbrace{\frac{1}{16}}_{\cos^2} = \frac{3}{16},$$
-verified to `0.0` at 80-dps `mpmath` and to `1.62e-6` in C++17 (`0.187499697`).
+verified to `0.0` at 80-dps `mpmath` and to `1.62e-6` in C++17 (`0.187499697`). The corresponding momentum-conservation-weighted polarization factor is $\langle f\rangle_{\mathrm{stat}} = (1/8 + 1/16)/(1/8) = 3/2$.
 
-### 1.2 Non-degenerate Verdi TO1/TO2 suppression and fixed-axis tetragonal anisotropy
+### 1.2 Fixed-axis tetragonal non-degenerate TO1/TO2 (`r_c = 3`) pairing at $Q \to 0$ and static 2TO anisotropy
 
-For two acoustic-like TO branches with velocities $c_1, c_2$ ($r = c_2/c_1$), SymPy proves the orientation-averaged static 2TO factor
-$$S_{\mathrm{iso}}(r) = \frac{(r^2 + 1)^2}{4r^4} \xrightarrow{r=3} \frac{25}{81} = 0.308642,$$
-raising $E_0$ by $3.24\times$. In the superconducting pairing channel (citing `2608.03823` Fig. 12 and Verdi et al. `arXiv:2211.09616`, $c_1 = 16\,\mathrm{meV}$, $c_2 = 48\,\mathrm{meV}$, $r = 3$), the exact pairing suppression is
-$$\frac{1}{2}\left(\frac{1}{2} + \frac{1}{2r^3} + \frac{2}{r(1+r)}\right) = \frac{37}{108} = 0.342593,$$
-and relative to `2608.03823`'s reference velocity $13\,\mathrm{meV}$ it multiplies by $(13/16)^3$, yielding `0.183759` and slashing $\Lambda_{\mathrm{Verdi}} = 0.00881$ ($\sim 9.1\times$ below Table II's `0.08`).
-
-Pole-free fixed-axis tetragonal 3D quadrature (`benchmark_iso_11_a = benchmark_iso_11_c = 0.9999968`, error `3.229e-6`) yields, at $r_c = 1$: band 1 ($\alpha_\perp/\alpha_\parallel = 54.4/30.1$) $U_c/U_a = 0.7080$, band 2 ($36.4/45.6$) `1.1084`, band 3 ($29.5/49.8$) `1.2323`; at $r_c = 3$, the soft in-plane branch reverses band 1 to `1.6040` (band 2 `1.6672`, band 3 `1.6773`; `r_a = 1` benchmark gives `U_c = 0.67078`, `U_a = 0.40500`, orientation average `0.49359` vs $S_{\mathrm{iso}}(3) = 0.30864$). Notice the convergence diff between $N=28$ and $N=40$ at $r_c = 3$ is `2.35e-3` along $a$ (`3.82e-6` along $c$).
+Because two distinct acoustic-like TO polarizations ($\mathbf{e}_1 \perp \hat{\mathbf{c}}$, $\mathbf{e}_2 = \hat{\mathbf{q}} \times \mathbf{e}_1$) cannot be assigned rotation-invariantly on $S^2$, we use only the physically well-defined **fixed-axis tetragonal** basis (citing `2608.03823` Fig. 12 and Verdi et al. `arXiv:2211.09616`, $c_1 = 16\,\mathrm{meV}$, $c_2 = 48\,\mathrm{meV}$, $r_c = 3$):
+- **Pairing at $Q \to 0$ ($\mathbf{q}' = -\mathbf{q}$):** $\mathbf{e}_1(-\mathbf{q}) = \pm\mathbf{e}_1(\mathbf{q})$ and $\mathbf{e}_2(-\mathbf{q}) = \pm\mathbf{e}_2(\mathbf{q})$, so cross terms $(1,2)+(2,1)$ vanish identically with no random-frame assumption, giving
+  $$S_{\mathrm{pair,tet}}^{Q\to 0}(r_c) = \frac{1 + r_c^{-3}}{2} \xrightarrow{r_c=3} \frac{14}{27} = 0.518519.$$
+  Relative to `2608.03823`'s `13 meV` reference velocity this multiplies by $(13/16)^3$, yielding `0.278121` and the $Q\to 0$ upper bound $\Lambda_{\mathrm{Verdi}}^{Q\to 0}(\bar f=2) = 0.02000$ (`3.6×` below Table II's `0.07191` / `4.0×` below printed `0.08`). Finite-$Q$ non-degenerate fixed-axis pairing depends on $(Q, \hat{\mathbf{Q}}\cdot\hat{\mathbf{c}})$ and is left open.
+- **Static 2TO transport anisotropy:** Pole-free fixed-axis tetragonal 3D quadrature (`benchmark_iso_11_a = benchmark_iso_11_c = 0.9999968`, error `3.229e-6`) yields, at $r_a = 1, r_c = 3$: `U_c = 0.67078`, `U_a = 0.40500`, orientation average `(U_c + 2 U_a)/3 = 0.49359` (raising $E_0$ by `2.0260×`). Including band-dependent $\alpha_\perp/\alpha_\parallel$: at $r_c = 1$, band 1 (`54.4/30.1`) gives $U_c/U_a = 0.7080$, band 2 (`36.4/45.6`) `1.1084`, band 3 (`29.5/49.8`) `1.2323`; at $r_c = 3$, the soft in-plane branch reverses band 1 to `1.6040` (band 2 `1.6672`, band 3 `1.6773`). Convergence diff between $N=28$ and $N=40$ at $r_c = 3$ is `2.35e-3` along $a$ (`3.82e-6` along $c$).
 
 ### 1.3 Unified coupling table and primary-source catches
 
-| Source / Entry | $\alpha$ ($\mathrm{eV/\AA^2}$) | $\gamma_n$ ($\mathrm{meV^2\,cm^3}$) | $E_0^{\mathrm{SY}}$ (K) | $E_0^{\mathrm{Verdi,nd}}$ (K) | $\gamma_n / \gamma_n^{1912}$ | $\gamma_n / 6.74\times 10^{-19}$ | $\rho/\rho_{\mathrm{exp}}$ SY | $\rho/\rho_{\mathrm{exp}}$ Verdi nd |
+| Source / Entry | $\alpha$ ($\mathrm{eV/\AA^2}$) | $\gamma_n$ ($\mathrm{meV^2\,cm^3}$) | $E_0^{\mathrm{SY}}$ (K) | $E_0^{\mathrm{Verdi,tet}}$ (K) | $\gamma_n / \gamma_n^{1912}$ | $\gamma_n / 6.74\times 10^{-19}$ | $\rho/\rho_{\mathrm{exp}}$ SY | $\rho/\rho_{\mathrm{exp}}$ Verdi tet |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `1912_Eq5_converted` | 17.30 | $1.783\times 10^{-19}$ | 459.5 | 3415.8 | 1.00 | 0.265 | 0.047 | 0.0063 |
-| `KMY_0p60_T2fit` | 20.77 | $2.141\times 10^{-19}$ | 318.8 | 2370.1 | 1.20 | 0.318 | 0.068 | — |
-| `2608_DFT_avg` | 40.0 | $4.123\times 10^{-19}$ | 85.96 | 639.0 | 2.31 | 0.612 | 0.251 | 0.0337 |
-| `2608_DFT_b1_perp` | 54.4 | $5.607\times 10^{-19}$ | 46.47 | 345.5 | 3.14 | 0.832 | 0.463 | 0.0623 |
-| `2608_DFT_b1_totE_perp` | 57.0 | $5.875\times 10^{-19}$ | 42.33 | 314.7 | 3.29 | 0.872 | 0.509 | 0.0684 |
+| `1912_Eq5_converted` | 17.30 | $1.783\times 10^{-19}$ | 459.5 | 2135.9 | 1.00 | 0.265 | 0.047 | 0.0101 |
+| `KMY_0p60_T2fit` | 20.77 | $2.141\times 10^{-19}$ | 318.8 | 1482.0 | 1.20 | 0.318 | 0.068 | — |
+| `2608_DFT_avg` | 40.0 | $4.123\times 10^{-19}$ | 85.96 | 399.6 | 2.31 | 0.612 | 0.251 | 0.0539 |
+| `2608_DFT_b1_perp` | 54.4 | $5.607\times 10^{-19}$ | 46.47 | 216.0 | 3.14 | 0.832 | 0.463 | 0.0997 |
+| `2608_DFT_b1_totE_perp` | 57.0 | $5.875\times 10^{-19}$ | 42.33 | 196.8 | 3.29 | 0.872 | 0.509 | 0.1094 |
 
-*(Resistivity ratios at $n = 4.1\times 10^{17}\,\mathrm{cm}^{-3}$, $T = 40\,\mathrm{K}$ are leading-order scalings relative to `#11694`'s `0.101` benchmark at KMY $g_2 = 0.60\,a_0^3$.)*
+*(Here `Verdi,tet` denotes the fixed-axis tetragonal $r_c = 3, r_a = 1$ benchmark `U_avg = 0.49359` with exact momentum conservation. Resistivity ratios at $n = 4.1\times 10^{17}\,\mathrm{cm}^{-3}$, $T = 40\,\mathrm{K}$ are leading-order scalings relative to `#11694`'s `0.101` benchmark at KMY $g_2 = 0.60\,a_0^3$.)*
 
 Key printed-PDF discrepancies caught in Theorem 1:
 - **`1912.01509` Eq. (5) (mixed wavenumber units):** printed $\gamma_n \approx 1.16\times 10^{-17}\,\mathrm{cm}$ is in $\mathrm{cm}^{-2}/\mathrm{cm}^{-3}$; multiplying by $(hc)^2 = (0.123984\,\mathrm{meV/cm^{-1}})^2$ converts to $1.7832\times 10^{-19}\,\mathrm{meV^2\,cm^3}$ ($\alpha_{\mathrm{eq}} = 17.30\,\mathrm{eV/\AA^2}$).
@@ -114,7 +122,7 @@ Against the non-Galilean ceiling $|\sigma_{ee}|/\sigma_i \le (\pi/6)(T/T_F)^2$ a
 
 ### 3.2 $\mathrm{Bi_2O_2Se}$ (`arXiv:2003.11697v2`) audit
 
-On p. 4 of `arXiv:2003.11697v2`, the Umklapp threshold formula contains a printed typo $n_U = 3\pi^2 k_{Fa}^2 k_{Fc}$ (should be $k_{Fa}^2 k_{Fc}/(3\pi^2)$). Using $c = 12.16\,\text{\AA}$, $k_{Fc} = \pi/(2c)$, $\alpha = 1.8$, exact $n_U = 2.247\times 10^{19}\,\mathrm{cm}^{-3}$ (`25.1%` below printed `3e19`, still above all measured densities). At $n = 4.3\times 10^{18}\,\mathrm{cm}^{-3}$ ($F_{H\parallel c} = 51\,\mathrm{T}$, $m_{H\parallel c} = 0.17\,m_e$, $m_{H\parallel ab} \approx 0.25\,m_e$), $E_F = 403.0\,\mathrm{K}$ gives Sommerfeld BH $A/\rho_0 = 4.557\times 10^{-5}\,\mathrm{K}^{-2}$ ($22\times$ below the paper's `~10^-3 K^-2` claim) and KYL `2.65e-6 K^-2` ($378\times$ below). Even at $n = 5.1\times 10^{17}\,\mathrm{cm}^{-3}$ ($E_F = 107.4\,\mathrm{K}$), BH is $6.42\times 10^{-4}\,\mathrm{K}^{-2}$ (`0.64×` of `10^-3`) and KYL is $4.54\times 10^{-5}\,\mathrm{K}^{-2}$.
+Visual inspection of `arXiv:2003.11697v2` PDF p. 4 confirms it prints $n_U = \frac{1}{3\pi^2} k_{Fa}^2 k_{Fc} = 3\times 10^{19}\,\mathrm{cm}^{-3}$ (**no formula typo**; our earlier draft was misled by plain-text extraction splitting the fraction bar, and we withdraw that typo claim). Using $c = 12.16\,\text{\AA}$, $k_{Fc} = \pi/(2c)$, $\alpha = 1.8$, exact arithmetic gives $n_U = 2.247\times 10^{19}\,\mathrm{cm}^{-3}$ (`25.1%` below rounded `3e19`, still above all measured densities). At $n = 4.3\times 10^{18}\,\mathrm{cm}^{-3}$ ($F_{H\parallel c} = 51\,\mathrm{T}$, $m_{H\parallel c} = 0.17\,m_e$, $m_{H\parallel ab} \approx 0.25\,m_e$), $E_F = 403.0\,\mathrm{K}$ gives Sommerfeld BH $A/\rho_0 = 4.557\times 10^{-5}\,\mathrm{K}^{-2}$ ($22\times$ below the paper's `~10^-3 K^-2` claim) and KYL `2.65e-6 K^-2` ($378\times$ below). Even at $n = 5.1\times 10^{17}\,\mathrm{cm}^{-3}$ ($E_F = 107.4\,\mathrm{K}$), BH is $6.42\times 10^{-4}\,\mathrm{K}^{-2}$ (`0.64×` of `10^-3`) and KYL is $4.54\times 10^{-5}\,\mathrm{K}^{-2}$.
 
 ### 3.3 Exact Sykes–Brooker Nyström WF diagnostic vs `arXiv:2304.04841v2` Table I
 

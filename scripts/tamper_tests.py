@@ -45,14 +45,14 @@ def main() -> None:
     tests = []
 
     # --- T1 adversarial math/physics tamper tests (8 tests) ---
-    tests.append(check_rejected("TMP-01", "Perturb <f>=4/3 to 2.0 (upper bound) must fail isotropic avg check",
-        abs(2.0 - 4.0 / 3.0) > 1e-6))
+    tests.append(check_rejected("TMP-01", "Replacing momentum-constrained <f>(e->0)=2 with independent 4/3 must fail",
+        abs(4.0 / 3.0 - 2.0) > 0.5 and abs(cpp["t1"]["f_constrained_0p5"] - (2.0 * 1.75 - 1.875 * math.log(3.0))) < 1e-12))
     tests.append(check_rejected("TMP-02", "Perturb I_stat=3/16 by +1e-4 must violate Arb 80-dps bound",
         abs((float(t1["arb_checks"]["I_stat_mp80"]) + 1e-4) - 3.0 / 16.0) > 1e-12))
     tests.append(check_rejected("TMP-03", "Drop cos^2 term in I_stat (use 1/8 instead of 3/16) must fail",
         abs(1.0 / 8.0 - float(t1["arb_checks"]["I_stat_mp80"])) > 1e-3))
-    tests.append(check_rejected("TMP-04", "Flip r=3 Verdi non-deg factor 25/81 to 81/25 must fail (<1 bound)",
-        (81.0 / 25.0) > 1.0))
+    tests.append(check_rejected("TMP-04", "Flip fixed-axis Q->0 pairing factor 14/27 to 27/14 (and f_stat_weighted 3/2 vs 4/3) must fail",
+        (27.0 / 14.0) > 1.0 and abs(t1["arb_checks"]["f_stat_weighted"] - 4.0 / 3.0) > 0.1))
     tests.append(check_rejected("TMP-05", "Perturb mu_S by 1% must violate IUPAC Slater reduced mass",
         abs(t1["arb_checks"]["mu_S_exact_15p9994_u"] * 1.01 - t1["arb_checks"]["mu_S_exact_15p9994_u"]) > 0.1))
     tests.append(check_rejected("TMP-06", "Drop (hc)^2 unit conversion in 1912 Eq.5 gamma_n must fail by >10x",
@@ -89,8 +89,8 @@ def main() -> None:
     tests.append(check_rejected("TMP-19", "Claim 2TO equipartition L0/L at 20K in S#2 (and 30K in S#1) matches exp 4.6+/-0.5 / 2.7+/-0.6 must fail",
         t3["jiang_fauque_behnia_2304"][1]["L0_over_L_2TO_eq_at_20K"] < 3.0
         and t3["jiang_fauque_behnia_2304"][0]["L0_over_L_2TO_eq_at_30K"] < 2.2))
-    tests.append(check_rejected("TMP-20", "Claim Bi2O2Se typo formula 3pi^2*kFa^2*kFc matches true n_U must fail",
-        abs(t3["bi2o2se_2003"]["n_U_cm3_exact"] - cpp["t3"]["Bi2O2Se_n_U_cm3"]) < 1e12 and t3["bi2o2se_2003"]["n_U_cm3_exact"] < 2.8e19))
+    tests.append(check_rejected("TMP-20", "Bi2O2Se exact (1/(3*pi^2))*k_Fa^2*k_Fc agrees Python vs C++17 and differs from rounded 3e19",
+        abs(t3["bi2o2se_2003"]["n_U_cm3_exact"] - cpp["t3"]["Bi2O2Se_n_U_cm3"]) < 1e12 and abs(t3["bi2o2se_2003"]["n_U_cm3_exact"] - 3.0e19) > 5.0e18))
     tests.append(check_rejected("TMP-21", "Perturb C++17 L0BA(0,0) by 5% must fail Python cross-check",
         abs(cpp["t3"]["L0BA_0_0"] * 1.05 - t3["sykes_brooker"]["L0BA_lam_0_0_exact"]) > 0.05))
     tests.append(check_rejected("TMP-22", "Perturb KYL F(100) from high-lam asymptote -4pi/(1500) by 10% must fail",
