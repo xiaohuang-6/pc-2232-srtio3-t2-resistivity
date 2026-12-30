@@ -367,14 +367,18 @@ def solve_mu(model: dict, n_cm3: float, T_K: float) -> float:
 
 
 def analyze_microscopic_lifetimes(model: dict, n_cm3: float, T_K: float, T_ref: float = 2.0) -> dict:
-    """Compute ACTUAL band-resolved impurity lifetimes tau_a(k) and exact Kohler bounds
+    """Compute band-resolved impurity lifetimes tau_a(k) and exact Kohler bounds
     R_max, R_0 on the 3-band DFT model for:
-      (1) s-wave short-range point defects WITH exact Bloch-orbital overlaps!
+      (1) s-wave short-range point defects (exact Fermi's golden rule for orbitally
+          diagonal, k-independent V_{mu,nu} = V_0 delta_{mu,nu}):
           Gamma_{a,k} propto sum_mu |<mu|u_{a,k}>|^2 D_mu(E_{a,k})
-          where D_mu(E) is computed using a smooth Gaussian broadening sigma = 0.6 meV.
-      (2) Screened-Coulomb (Brooks-Herring) ionized impurities WITH exact q_TF(n,T),
-          exact eps_0(n,T), and exact energy-dependent F_BH(q_TF^2 / (4 k^2))!
-      (3) Combined orbital-overlap + Brooks-Herring effective band-averaged lifetime ratio x_eff = <tau_2>/<tau_1>.
+          where D_mu(E) is broadened with a Gaussian of width sigma = 1.0 meV.
+      (2) Separable isotropic Brooks-Herring (BH) APPROXIMATION (NOT full screened-Coulomb
+          Bloch matrix elements):
+          Gamma_BH^approx(b,k) propto [Gamma_{s-wave}(b,k) / (k^4 * eps_0(n,T)^2)] * F_BH(q_TF^2 / (4 k^2)),
+          with k_safe = max(|k|, 1e-4) [in 1/a_0] and F_BH(xi) = ln(1 + 1/xi) - 1/(1 + xi).
+          Omits momentum-transfer-dependent matrix elements |<u_{b',k'}|u_{b,k}>|^2/(|k-k'|^2+q_TF^2)^2
+          and the transport factor (1 - v_{b',x}/v_{b,x}) between Bloch states.
     """
     evals = model["evals"]
     vx = model["vx"]
@@ -433,17 +437,14 @@ def analyze_microscopic_lifetimes(model: dict, n_cm3: float, T_K: float, T_ref: 
     q_TF_ref_m = math.sqrt(E_CH**2 * N_E_ref_m3_J / (EPS0_SI * eps_r_ref))
     xi_TF_ref = (q_TF_ref_m**2) / (4.0 * kF_eff_m**2)
 
-    # Local band-resolved BH scattering rate:
-    #   Gamma_BH(k, b) propto (1 / eps_r^2) * (1 / (|v_k| * k^2)) * F_BH(q_TF^2 / (4 k^2)) * (orbital factor)
-    # Use exact kinetic energy eps_b(k) = E_{b,k} - E_{b,0} and v_mag -> exact parabolic scaling Gamma propto eps_kin^{-3/2} * F_BH!
+    # Separable isotropic Brooks-Herring APPROXIMATION (no screened-Coulomb Bloch matrix elements):
+    #   Gamma_BH^approx(b,k) = [Gamma_swave(b,k) / (k_safe^4 * eps_r^2)] * F_BH(q_TF^2 / (4 * k_safe^2))
+    # This recovers parabolic scaling D_mu/k^4 ~ k^-3 ~ eps_kin^(-3/2) * F_BH / eps_r^2,
+    # while omitting |<u_{b',k'}|u_{b,k}>|^2 / (|k-k'|^2 + q_TF^2)^2 and (1 - v_{b',x}/v_{b,x}).
     edges = np.array(model["gamma_edges_meV"])[None, :]
-    ekin = np.maximum(evals - edges, 1e-4)
     k_safe = np.maximum(kmag[:, None], 1e-4)
     xi_loc = (q_TF_a0**2) / (4.0 * k_safe**2)
     F_BH_loc = np.log1p(1.0 / xi_loc) - 1.0 / (1.0 + xi_loc)
-    # Standard isotropic BH: Gamma propto eps_kin^(-3/2) * F_BH(xi_loc) / eps_r^2 (with m_b^0.5 from DOS/(v*k^2))
-    # More accurately, on DFT band: 1/tau_BH = const * [sum_mu |u_{mu,b}|^2 D_mu(E)] * (1 / (eps_r^2 * k^4)) * F_BH(xi_loc)!
-    # Check parabolic scaling: D_mu ~ k, 1/k^4 => k / k^4 = k^-3 ~ eps^-3/2!! EXACT!
     gamma_bh = (gamma_swave / (k_safe**4)) * F_BH_loc / (eps_r**2)
     tau_bh = 1.0 / np.maximum(gamma_bh, 1e-30)
 
@@ -637,7 +638,9 @@ def main() -> None:
     bh_ratio_high_n = rows_A[-1]["rho0_BH_T_over_2K_eps_only"]
 
     result = {
-        "theorem": "T2_microscopic_multiband_Cei_and_Tdep_eps0_audit",
+        "theorem": "T2_swave_bloch_and_separable_BH_approx_Cei_audit",
+        "swave_model_note": "Gamma_swave(b,k) = sum_mu |<mu|u_{b,k}>|^2 D_mu(E_{b,k}) with Gaussian-broadened orbital DOS (sigma = 1.0 meV); exact Fermi's golden rule for orbitally diagonal, k-independent point defects.",
+        "bh_model_note": "Approximation only (not full microscopic screened-Coulomb Bloch matrix elements): Gamma_BH^approx(b,k) = Gamma_swave(b,k) * F_BH(q_TF^2 / (4 k_safe^2)) / (k_safe^4 * eps_0(n,T)^2) with k_safe = max(|k|, 1e-4) [1/a_0]. Omits |<u_{b',k'}|u_{b,k}>|^2 / (|k-k'|^2 + q_TF^2)^2 and (1 - v_{b',x}/v_{b,x}).",
         "sympy_checks": sym,
         "model_A_gamma_edges_meV": modA_f["gamma_edges_meV"],
         "model_B_gamma_edges_meV": modB_f["gamma_edges_meV"],

@@ -421,6 +421,7 @@
       "xi_TF_2K": 0.008789234075280915
     }
   ],
+  "bh_model_note": "Approximation only (not full microscopic screened-Coulomb Bloch matrix elements): Gamma_BH^approx(b,k) = Gamma_swave(b,k) * F_BH(q_TF^2 / (4 k_safe^2)) / (k_safe^4 * eps_0(n,T)^2) with k_safe = max(|k|, 1e-4) [1/a_0]. Omits |<u_{b',k'}|u_{b,k}>|^2 / (|k-k'|^2 + q_TF^2)^2 and (1 - v_{b',x}/v_{b,x}).",
   "convergence_checks": [
     {
       "bh_Rmax_diff": 0.004587545501638424,
@@ -1206,6 +1207,7 @@
     "xi_TF_2K_max_n": 0.008789234075280915,
     "xi_TF_2K_min_n": 0.0011853620446383923
   },
+  "swave_model_note": "Gamma_swave(b,k) = sum_mu |<mu|u_{b,k}>|^2 D_mu(E_{b,k}) with Gaussian-broadened orbital DOS (sigma = 1.0 meV); exact Fermi's golden rule for orbitally diagonal, k-independent point defects.",
   "sympy_checks": {
     "F_BH_formula": "log(1 + 1/xi) - 1/(xi + 1)",
     "cubic_swave_gives_x_1_identically": true,
@@ -1214,5 +1216,5 @@
     "limit_screened_xi_inf": "0",
     "limit_unscreened_xi_0": "-2"
   },
-  "theorem": "T2_microscopic_multiband_Cei_and_Tdep_eps0_audit"
+  "theorem": "T2_swave_bloch_and_separable_BH_approx_Cei_audit"
 }

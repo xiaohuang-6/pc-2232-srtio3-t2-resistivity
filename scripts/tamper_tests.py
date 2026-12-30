@@ -80,8 +80,8 @@ def main() -> None:
         and sum(1 for p in t2["disorder_pairs_1508"] if p["falsification_factor_rho0_vs_A"] > 1.9) >= 4))
 
     # --- T3 adversarial math/physics tamper tests (7 tests) ---
-    tests.append(check_rejected("TMP-16", "Flip sign of KYL F(lambda=1) to positive must fail (sigma_ee < 0)",
-        (-cpp["t3"]["KYL_F_1p0"]) > 0.0))
+    tests.append(check_rejected("TMP-16", "Flip sign of KYL F(lambda=1) to positive must fail, and 2D Dirac prefactor pi^2/3 vs wrong pi/6 (2pi factor) must reject",
+        (-cpp["t3"]["KYL_F_1p0"]) > 0.0 and abs(cpp["t3"]["KYL_2D_pref"] - math.pi / 6.0) > 2.5 and abs(cpp["t3"]["KYL_2D_pref"] - t3["kyl_sympy"]["KYL_2D_Dirac_prefactor_num"]) < 1e-12))
     tests.append(check_rejected("TMP-17", "Perturb KYL Wronskian C_beta from 1/(2b(b^2-1)) by 2x must fail",
         abs(2.0 * cpp["t3"]["KYL_F_1p0"] - float(t3["kyl_mp_checks"][1]["F_mp20"])) > 1e-2))
     tests.append(check_rejected("TMP-18", "Replace Sommerfeld BH coeff 3pi^2/4 with pi^2/4 must fail",

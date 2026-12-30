@@ -78,7 +78,7 @@
       "rejected": true
     },
     {
-      "description": "Flip sign of KYL F(lambda=1) to positive must fail (sigma_ee < 0)",
+      "description": "Flip sign of KYL F(lambda=1) to positive must fail, and 2D Dirac prefactor pi^2/3 vs wrong pi/6 (2pi factor) must reject",
       "id": "TMP-16",
       "rejected": true
     },

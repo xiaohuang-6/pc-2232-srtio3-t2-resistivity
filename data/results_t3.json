@@ -6,34 +6,34 @@
       {
         "BH_Sommerfeld_A_over_rho0_K_m2": 0.00064199827540972,
         "E_F_K": 107.37757054498572,
-        "KYL_max_coeff_K_m2": 4.541208843907952e-05,
+        "KYL_2D_Dirac_ref_coeff_K_m2": 0.00028533256684876445,
         "n_cm3": 5.1e+17,
         "ratio_BH_to_1e_3": 0.64199827540972,
-        "ratio_KYL_to_1e_3": 0.04541208843907952
+        "ratio_KYL_2D_ref_to_1e_3": 0.28533256684876446
       },
       {
         "BH_Sommerfeld_A_over_rho0_K_m2": 0.0002615937897264952,
         "E_F_K": 168.2158016528792,
-        "KYL_max_coeff_K_m2": 1.8503975429828254e-05,
+        "KYL_2D_Dirac_ref_coeff_K_m2": 0.00011626390654510898,
         "n_cm3": 1e+18,
         "ratio_BH_to_1e_3": 0.2615937897264952,
-        "ratio_KYL_to_1e_3": 0.018503975429828255
+        "ratio_KYL_2D_ref_to_1e_3": 0.11626390654510897
       },
       {
         "BH_Sommerfeld_A_over_rho0_K_m2": 3.741130193171394e-05,
         "E_F_K": 444.8146612679427,
-        "KYL_max_coeff_K_m2": 2.646308279971398e-06,
+        "KYL_2D_Dirac_ref_coeff_K_m2": 1.6627245302983975e-05,
         "n_cm3": 4.3e+18,
         "ratio_BH_to_1e_3": 0.03741130193171394,
-        "ratio_KYL_to_1e_3": 0.002646308279971398
+        "ratio_KYL_2D_ref_to_1e_3": 0.016627245302983974
       },
       {
         "BH_Sommerfeld_A_over_rho0_K_m2": 1.0693105442959171e-05,
         "E_F_K": 832.0100643113196,
-        "KYL_max_coeff_K_m2": 7.563824836665792e-07,
+        "KYL_2D_Dirac_ref_coeff_K_m2": 4.752491307981854e-06,
         "n_cm3": 1.1e+19,
         "ratio_BH_to_1e_3": 0.01069310544295917,
-        "ratio_KYL_to_1e_3": 0.0007563824836665792
+        "ratio_KYL_2D_ref_to_1e_3": 0.004752491307981854
       }
     ],
     "n_U_cm3_exact": 2.246947348576247e+19,
@@ -79,6 +79,7 @@
       "sample": "S2_NbSTO"
     }
   ],
+  "kyl_2d_scope_note": "arXiv:2605.21774v4 Eqs. (2a)-(2b) give |sigma_ee(0,T)|/sigma_i(0) = 2*pi*|F|*(T/eps_F)^2 <= (pi^2/3)*(T/eps_F)^2 (using nu_F = eps_F/(2*pi*v_F^2) and |F(0)| = pi/6). This is strictly a 2D single-valley linear-dispersion Dirac model and is NOT claimed as a rigorous bound on 3D SrTiO3 or 3D Bi2O2Se; ratios are reported solely as 2D order-of-magnitude dimensional references.",
   "kyl_mp_checks": [
     {
       "F_GL": -0.5197038059557204,
@@ -100,6 +101,8 @@
     }
   ],
   "kyl_sympy": {
+    "KYL_2D_Dirac_prefactor_2pi_absF0": "pi**2/3",
+    "KYL_2D_Dirac_prefactor_num": 3.289868133696453,
     "KYL_ODE_u_minus_residual": "0",
     "KYL_ODE_u_plus_residual": "0",
     "KYL_Wronskian": "2*beta*(beta**2 - 1)",
@@ -181,50 +184,50 @@
     {
       "A_over_rho0_exp_K_m2": 0.008264462809917356,
       "BH_Sommerfeld_3pi2_4_over_TF2": 0.04229578443687096,
-      "KYL_pi_6_over_TF2": 0.0029918147400343417,
+      "KYL_2D_Dirac_pi2_3_over_TF2_ref": 0.018798126416387093,
       "T_F_K": 13.229150658567093,
       "exp_over_BH_Sommerfeld": 0.19539684438889107,
-      "exp_over_KYL": 2.7623578089004575,
+      "exp_over_KYL_2D_ref": 0.4396428998750049,
       "n_cm3": 4.1e+17,
       "sample": "SrTiO3-d_4p1e17"
     },
     {
       "A_over_rho0_exp_K_m2": 0.0202,
       "BH_Sommerfeld_3pi2_4_over_TF2": 0.010954958835729731,
-      "KYL_pi_6_over_TF2": 0.0007749048222553872,
+      "KYL_2D_Dirac_pi2_3_over_TF2_ref": 0.004868870593657659,
       "T_F_K": 25.994120592272182,
       "exp_over_BH_Sommerfeld": 1.8439138204807721,
-      "exp_over_KYL": 26.067717505237873,
+      "exp_over_KYL_2D_ref": 4.148806096081737,
       "n_cm3": 1.6e+18,
       "sample": "NbSTO_1p6e18"
     },
     {
       "A_over_rho0_exp_K_m2": 0.0026938775510204085,
       "BH_Sommerfeld_3pi2_4_over_TF2": 0.0005201403641061702,
-      "KYL_pi_6_over_TF2": 3.679240446627344e-05,
+      "KYL_2D_Dirac_pi2_3_over_TF2_ref": 0.00023117349515829787,
       "T_F_K": 119.29444628953483,
       "exp_over_BH_Sommerfeld": 5.1791357428098745,
-      "exp_over_KYL": 73.21830660700118,
+      "exp_over_KYL_2D_ref": 11.653055421322218,
       "n_cm3": 3.98e+19,
       "sample": "NbSTO_3p98e19"
     },
     {
       "A_over_rho0_exp_K_m2": 0.0008264150943396226,
       "BH_Sommerfeld_3pi2_4_over_TF2": 8.621523608141553e-05,
-      "KYL_pi_6_over_TF2": 6.098480440974226e-06,
+      "KYL_2D_Dirac_pi2_3_over_TF2_ref": 3.831788270285134e-05,
       "T_F_K": 293.0140825691396,
       "exp_over_BH_Sommerfeld": 9.585487808201501,
-      "exp_over_KYL": 135.51164135694165,
+      "exp_over_KYL_2D_ref": 21.56734756845338,
       "n_cm3": 1.88e+20,
       "sample": "NbSTO_1p88e20"
     },
     {
       "A_over_rho0_exp_K_m2": 0.00015149253731343282,
       "BH_Sommerfeld_3pi2_4_over_TF2": 2.949461213115705e-05,
-      "KYL_pi_6_over_TF2": 2.0863170290008115e-06,
+      "KYL_2D_Dirac_pi2_3_over_TF2_ref": 1.310871650273647e-05,
       "T_F_K": 500.967047307317,
       "exp_over_BH_Sommerfeld": 5.136278335845669,
-      "exp_over_KYL": 72.61242429008324,
+      "exp_over_KYL_2D_ref": 11.556626255652754,
       "n_cm3": 3.81e+20,
       "sample": "LaSTO_3p81e20"
     }

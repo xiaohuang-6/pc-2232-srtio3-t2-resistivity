@@ -241,11 +241,13 @@ void check_t3() {
     double k_Fc = (2.0 * PI / c_bose) / 4.0;
     double k_Fa = k_Fc / 1.8;
     double n_U = (k_Fa * k_Fa * k_Fc) / (3.0 * PI * PI) * 1e-6;
+    double KYL_2D_pref = 2.0 * PI * (PI / 6.0);
     std::cout << std::setprecision(15)
               << "  \"t3\": {\n"
               << "    \"KYL_F_0p01\": " << f001 << ",\n"
               << "    \"KYL_F_1p0\": " << f1 << ",\n"
               << "    \"KYL_F_100p0\": " << f100 << ",\n"
+              << "    \"KYL_2D_pref\": " << KYL_2D_pref << ",\n"
               << "    \"I_el_0\": " << i_el0 << ",\n"
               << "    \"I_th_0\": " << i_th0 << ",\n"
               << "    \"L0BA_0_0\": " << (PI * PI / 3.0) * i_el0 / i_th0 << ",\n"

@@ -83,10 +83,19 @@ def kyl_exact_sympy() -> dict:
     # So for unscreened BH at T << E_F, R_0(T) = 1 + O((T/E_F)^4)! Check the exact O(T^2) coefficient of R_0:
     # p^2 - (3/2) p! At p = 3/2 it vanishes identically, at p = -1/2 (acoustic!) it's +1!
 
+    # Exact 2D linear-dispersion (Dirac) KYL ceiling from arXiv:2605.21774v4 Eqs. (2a)-(2b):
+    #   sigma_i(0) = e^2 * nu_F * v_F^2 * tau_i(0) with nu_F = eps_F / (2*pi*v_F^2) => e^2*eps_F*tau_i/(2*pi)
+    #   sigma_ee(0,T) = e^2 * eps_F * tau_i * (T/eps_F)^2 * F(tau_ee/tau_i)
+    #   => |sigma_ee(0,T)| / sigma_i(0) = 2*pi * |F(tau_ee/tau_i)| * (T/eps_F)^2 <= 2*pi * (pi/6) * (T/eps_F)^2 = (pi^2/3) * (T/eps_F)^2.
+    kyl_2d_pref = sp.simplify(2 * sp.pi * (sp.pi / 6))
+    assert kyl_2d_pref == sp.pi**2 / 3
+
     return {
         "KYL_ODE_u_plus_residual": str(res_p),
         "KYL_ODE_u_minus_residual": str(res_m),
         "KYL_Wronskian": str(W),
+        "KYL_2D_Dirac_prefactor_2pi_absF0": str(kyl_2d_pref),
+        "KYL_2D_Dirac_prefactor_num": float(kyl_2d_pref.evalf(20)),
         "Sommerfeld_Rmax_coeff_of_T_over_EF_sq": str(sp.simplify(2 * p**2 * sp.pi**2 / 6)),
         "Sommerfeld_Rmax_BH_p3_2_coeff": str(Rmax_BH_coeff),
         "Sommerfeld_Rmax_BH_p3_2_num": float(Rmax_BH_coeff.evalf(20)),
@@ -702,8 +711,10 @@ def main() -> None:
             }
         )
 
-    # Check KYL exact non-Galilean-invariant ceiling |sigma_ee|/sigma_i <= (pi/6)(T/E_F)^2
-    # vs STO (1508.07812 Table S1) and Bi2O2Se (2003.11697)!
+    # Compare 2D Dirac KYL scale |sigma_ee|/sigma_i <= (pi^2/3)(T/eps_F)^2 (from Eqs. (2a)-(2b) of
+    # arXiv:2605.21774v4 with |F(0)| = pi/6 and nu_F = eps_F/(2*pi*v_F^2); STRICTLY 2D linear-dispersion
+    # single-valley Dirac model, NOT a rigorous bound on 3D SrTiO3 or 3D Bi2O2Se!)
+    # and 3D parabolic Sommerfeld Brooks-Herring (3*pi^2/4)/T_F^2 vs STO (1508.07812 Table S1) and Bi2O2Se (2003.11697)!
     # Notice: Bi2O2Se (arXiv:2003.11697) printed values:
     # - c = 12.16 A, G_c = 2*pi/c = 5.167 nm^-1, k_Fc = G_c/4 = 1.292 nm^-1, alpha = 1.8,
     #   n_U = (1/(3*pi^2)) * k_Fa^2 * k_Fc (verified visually from PDF p. 4; plain-text extraction merged the fraction bar)
@@ -732,21 +743,22 @@ def main() -> None:
         m_dos = (0.17 * 0.17 * (0.17 * alpha_bose**2)) ** (1.0 / 3.0) * m_e_f
         k_F_dos = (3.0 * math.pi**2 * n_m3) ** (1.0 / 3.0)
         E_F_K = (hbar_f * k_F_dos) ** 2 / (2.0 * m_dos) / k_B_f
-        # KYL high-T non-parabolic ceiling: (pi/6) / T_F^2 (note: in 3D parabolic Bi2O2Se, this is an upper bound even if non-parabolicity ~ O(1)!)
-        kyl_coeff = (math.pi / 6.0) / (E_F_K**2)
+        # 2D Dirac KYL dimensional reference (NOT a rigorous 3D bound): (pi^2/3) / T_F^2
+        kyl_2d_ref = (math.pi**2 / 3.0) / (E_F_K**2)
         bh_coeff = (3.0 * math.pi**2 / 4.0) / (E_F_K**2)
         bose_rows.append(
             {
                 "n_cm3": n_cm3,
                 "E_F_K": E_F_K,
-                "KYL_max_coeff_K_m2": kyl_coeff,
+                "KYL_2D_Dirac_ref_coeff_K_m2": kyl_2d_ref,
                 "BH_Sommerfeld_A_over_rho0_K_m2": bh_coeff,
                 "ratio_BH_to_1e_3": bh_coeff / 1e-3,
-                "ratio_KYL_to_1e_3": kyl_coeff / 1e-3,
+                "ratio_KYL_2D_ref_to_1e_3": kyl_2d_ref / 1e-3,
             }
         )
 
-    # Check KYL exact ceiling on STO (1508.07812 Table S1 sample n=4.1e17, E_F=1.14 meV=13.23 K vs n=3.81e20, E_F=501 K)
+    # Check 3D Sommerfeld BH (3*pi^2/4)/T_F^2 and 2D Dirac KYL dimensional reference (pi^2/3)/T_F^2
+    # (arXiv:2605.21774v4 Eqs. 2a-2b; NOT a bound on 3D STO) on STO (1508.07812 Table S1).
     # Note: in Table S1, A / rho_0 = 10 uOhm.cm/K^2 / 1210 uOhm.cm = 8.26e-3 K^-2 at n=4.1e17!
     sto_kyl_checks = [
         ("SrTiO3-d_4p1e17", 4.1e17, 1.14, 10.0, 1210.0),
@@ -759,7 +771,7 @@ def main() -> None:
     for lbl, n_c, ef_meV, A_u, rho0_u in sto_kyl_checks:
         T_F_K = ef_meV * 1e-3 * e_ch / k_B_f
         A_over_rho0_exp = A_u / rho0_u
-        kyl_hi = (math.pi / 6.0) / (T_F_K**2)
+        kyl_2d_ref = (math.pi**2 / 3.0) / (T_F_K**2)
         bh_som = (3.0 * math.pi**2 / 4.0) / (T_F_K**2)
         sto_kyl_rows.append(
             {
@@ -767,9 +779,9 @@ def main() -> None:
                 "n_cm3": n_c,
                 "T_F_K": T_F_K,
                 "A_over_rho0_exp_K_m2": A_over_rho0_exp,
-                "KYL_pi_6_over_TF2": kyl_hi,
+                "KYL_2D_Dirac_pi2_3_over_TF2_ref": kyl_2d_ref,
                 "BH_Sommerfeld_3pi2_4_over_TF2": bh_som,
-                "exp_over_KYL": A_over_rho0_exp / kyl_hi,
+                "exp_over_KYL_2D_ref": A_over_rho0_exp / kyl_2d_ref,
                 "exp_over_BH_Sommerfeld": A_over_rho0_exp / bh_som,
             }
         )
@@ -838,6 +850,7 @@ def main() -> None:
             "A_over_rho0_BH_4p3e18_K_m2": A_over_rho0_BH_4p3,
             "density_rows": bose_rows,
         },
+        "kyl_2d_scope_note": "arXiv:2605.21774v4 Eqs. (2a)-(2b) give |sigma_ee(0,T)|/sigma_i(0) = 2*pi*|F|*(T/eps_F)^2 <= (pi^2/3)*(T/eps_F)^2 (using nu_F = eps_F/(2*pi*v_F^2) and |F(0)| = pi/6). This is strictly a 2D single-valley linear-dispersion Dirac model and is NOT claimed as a rigorous bound on 3D SrTiO3 or 3D Bi2O2Se; ratios are reported solely as 2D order-of-magnitude dimensional references.",
         "sto_kyl_bh_checks": sto_kyl_rows,
         "da_ratio_check": {
             "I5_exact": float(I_5_mp),
