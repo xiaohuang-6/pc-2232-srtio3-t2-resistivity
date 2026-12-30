@@ -1,0 +1,167 @@
+{
+  "all_rejected": true,
+  "rejected_count": 32,
+  "tests": [
+    {
+      "description": "Perturb <f>=4/3 to 2.0 (upper bound) must fail isotropic avg check",
+      "id": "TMP-01",
+      "rejected": true
+    },
+    {
+      "description": "Perturb I_stat=3/16 by +1e-4 must violate Arb 80-dps bound",
+      "id": "TMP-02",
+      "rejected": true
+    },
+    {
+      "description": "Drop cos^2 term in I_stat (use 1/8 instead of 3/16) must fail",
+      "id": "TMP-03",
+      "rejected": true
+    },
+    {
+      "description": "Flip r=3 Verdi non-deg factor 25/81 to 81/25 must fail (<1 bound)",
+      "id": "TMP-04",
+      "rejected": true
+    },
+    {
+      "description": "Perturb mu_S by 1% must violate IUPAC Slater reduced mass",
+      "id": "TMP-05",
+      "rejected": true
+    },
+    {
+      "description": "Drop (hc)^2 unit conversion in 1912 Eq.5 gamma_n must fail by >10x",
+      "id": "TMP-06",
+      "rejected": true
+    },
+    {
+      "description": "Replace KMY g2=0.60 with 0.50 must fail E0=191.9 K check",
+      "id": "TMP-07",
+      "rejected": true
+    },
+    {
+      "description": "Cross-check C++17 I_stat tamper (+1e-3) must exceed 1e-6 tolerance",
+      "id": "TMP-08",
+      "rejected": true
+    },
+    {
+      "description": "Flip sign of BH dielectric sensitivity dln/dln(eps0) at xi=0.01 must fail (<0 required)",
+      "id": "TMP-09",
+      "rejected": true
+    },
+    {
+      "description": "Claim Model A Gamma edges lack AFD splitting (e2=0) must fail",
+      "id": "TMP-10",
+      "rejected": true
+    },
+    {
+      "description": "Claim Model B Gamma edges disagree with 2210.05753 Eqs.10-12 by >0.1 meV",
+      "id": "TMP-11",
+      "rejected": true
+    },
+    {
+      "description": "Claim max s-wave Bloch x_eff reaches #11694 x_crit=16.03 must fail",
+      "id": "TMP-12",
+      "rejected": true
+    },
+    {
+      "description": "Perturb Kantorovich bound (kappa=4) from 25/16 to 1.0 must fail",
+      "id": "TMP-13",
+      "rejected": true
+    },
+    {
+      "description": "Claim Table S1 crystal count != 35 must fail",
+      "id": "TMP-14",
+      "rejected": true
+    },
+    {
+      "description": "Claim disorder-pair rho0 ratio == A ratio (T-dep BH ok) must fail (>1.25x all 5 pairs, >1.9x for 4 low/mid-n pairs)",
+      "id": "TMP-15",
+      "rejected": true
+    },
+    {
+      "description": "Flip sign of KYL F(lambda=1) to positive must fail (sigma_ee < 0)",
+      "id": "TMP-16",
+      "rejected": true
+    },
+    {
+      "description": "Perturb KYL Wronskian C_beta from 1/(2b(b^2-1)) by 2x must fail",
+      "id": "TMP-17",
+      "rejected": true
+    },
+    {
+      "description": "Replace Sommerfeld BH coeff 3pi^2/4 with pi^2/4 must fail",
+      "id": "TMP-18",
+      "rejected": true
+    },
+    {
+      "description": "Claim 2TO equipartition L0/L at 20K in S#2 (and 30K in S#1) matches exp 4.6+/-0.5 / 2.7+/-0.6 must fail",
+      "id": "TMP-19",
+      "rejected": true
+    },
+    {
+      "description": "Claim Bi2O2Se typo formula 3pi^2*kFa^2*kFc matches true n_U must fail",
+      "id": "TMP-20",
+      "rejected": true
+    },
+    {
+      "description": "Perturb C++17 L0BA(0,0) by 5% must fail Python cross-check",
+      "id": "TMP-21",
+      "rejected": true
+    },
+    {
+      "description": "Perturb KYL F(100) from high-lam asymptote -4pi/(1500) by 10% must fail",
+      "id": "TMP-22",
+      "rejected": true
+    },
+    {
+      "description": "Perturb beta = pi^2/4 - pi^4/64 by +1e-5 must fail C++17 cross-check",
+      "id": "TMP-23",
+      "rejected": true
+    },
+    {
+      "description": "Claim CM Eq. (13) 4*beta/pi^4 equals exact 24*beta/pi^4 must fail (6x)",
+      "id": "TMP-24",
+      "rejected": true
+    },
+    {
+      "description": "Claim Zyuzin p.4 printed 0.6 equals exact 0.23293 must fail (>2x)",
+      "id": "TMP-25",
+      "rejected": true
+    },
+    {
+      "description": "Claim exact alpha equals CM buggy alpha must fail",
+      "id": "TMP-26",
+      "rejected": true
+    },
+    {
+      "description": "Claim exact gamma equals CM buggy gamma must fail",
+      "id": "TMP-27",
+      "rejected": true
+    },
+    {
+      "description": "Static scan rejects hardcoded verified=True / confirmed=True in audit_literature.py",
+      "id": "TMP-28",
+      "rejected": true
+    },
+    {
+      "description": "python3 -O must exit with literal status 2",
+      "id": "TMP-29",
+      "rejected": true
+    },
+    {
+      "description": "PYTHONOPTIMIZE=1 must exit with literal status 2",
+      "id": "TMP-30",
+      "rejected": true
+    },
+    {
+      "description": "1-byte mutation of data/results_t1.json must fail manifest SHA-256",
+      "id": "TMP-31",
+      "rejected": true
+    },
+    {
+      "description": "Dynamic audit flags genuine discrepancies (>=6 flagged)",
+      "id": "TMP-32",
+      "rejected": true
+    }
+  ],
+  "total_tests": 32
+}
